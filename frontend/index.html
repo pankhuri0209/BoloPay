@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BoloPay — Voice Bitcoin Payments</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Favicon: Bitcoin orange ₿ -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>₿</text></svg>" />
+</head>
+<body>
+
+  <!-- ── Header ─────────────────────────────────────────── -->
+  <header class="header">
+    <div class="logo">
+      <span class="logo-icon">₿</span>
+      <span class="logo-text">BoloPay</span>
+    </div>
+    <div class="balance-pill" id="balancePill">
+      <span class="balance-label">Balance</span>
+      <span class="balance-value" id="balanceDisplay">-- sats</span>
+    </div>
+  </header>
+
+  <!-- ── Main ───────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- Tagline -->
+    <p class="tagline">Voice-first Bitcoin Lightning Payments</p>
+    <p class="sub-tagline">Speak to send. UPI, but on Lightning.</p>
+
+    <!-- ── Mic Button ─────────────────────────────────── -->
+    <div class="mic-wrapper">
+      <div class="mic-ripple" id="micRipple"></div>
+      <button class="mic-btn" id="micBtn" aria-label="Hold to speak">
+        <!-- Microphone SVG -->
+        <svg class="mic-icon" id="micIcon" viewBox="0 0 24 24" fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+          <rect x="9" y="2" width="6" height="12" rx="3" fill="currentColor"/>
+          <path d="M5 10a7 7 0 0 0 14 0" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round"/>
+          <line x1="12" y1="17" x2="12" y2="21" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"/>
+          <line x1="8" y1="21" x2="16" y2="21" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <!-- Spinner SVG (shown during processing) -->
+        <svg class="spinner-icon hidden" id="spinnerIcon" viewBox="0 0 24 24"
+             xmlns="http://www.w3.org/2000/svg">
+          <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"
+                  fill="none" stroke-dasharray="31.4" stroke-dashoffset="10"
+                  stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Status text below mic -->
+    <p class="status-text" id="statusText">Tap to speak</p>
+
+    <!-- ── Transcript Display ─────────────────────────── -->
+    <div class="transcript-card" id="transcriptCard">
+      <p class="transcript-label">You said:</p>
+      <p class="transcript-text" id="transcriptText"></p>
+    </div>
+
+    <!-- ── Confirmation Card (slides up) ──────────────── -->
+    <div class="confirm-card hidden" id="confirmCard">
+      <div class="confirm-header">
+        <span class="confirm-icon">⚡</span>
+        <span class="confirm-title">Confirm Payment</span>
+      </div>
+      <div class="confirm-details">
+        <div class="confirm-row">
+          <span class="confirm-label">To</span>
+          <span class="confirm-value" id="confirmTo">—</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-label">Amount</span>
+          <span class="confirm-value sats-value" id="confirmSats">—</span>
+        </div>
+        <div class="confirm-row" id="fxRow" style="display:none">
+          <span class="confirm-label">Original</span>
+          <span class="confirm-value" id="confirmOriginal">—</span>
+        </div>
+        <div class="confirm-row">
+          <span class="confirm-label">Address</span>
+          <span class="confirm-value address-value" id="confirmAddress">—</span>
+        </div>
+      </div>
+      <div class="confirm-prompt">
+        <span class="pulse-dot"></span>
+        <span id="confirmPromptText">Say "yes" to confirm or "no" to cancel</span>
+      </div>
+      <div class="confirm-buttons">
+        <button class="btn-cancel" id="btnCancel">✕ Cancel</button>
+        <button class="btn-confirm" id="btnConfirm">✓ Confirm</button>
+      </div>
+    </div>
+
+    <!-- ── Result Card ─────────────────────────────────── -->
+    <div class="result-card hidden" id="resultCard">
+      <div class="result-icon" id="resultIcon">✓</div>
+      <p class="result-text" id="resultText">Payment sent!</p>
+      <p class="result-hash" id="resultHash"></p>
+    </div>
+
+    <!-- ── Transaction History ────────────────────────── -->
+    <div class="history-section" id="historySection">
+      <h3 class="history-title">Recent Payments</h3>
+      <ul class="history-list" id="historyList">
+        <li class="history-empty">No payments yet. Say your first command!</li>
+      </ul>
+    </div>
+
+    <!-- ── Quick Tips ─────────────────────────────────── -->
+    <div class="tips-section">
+      <h3 class="tips-title">Try saying...</h3>
+      <div class="tips-grid">
+        <div class="tip-chip" onclick="app.demoCommand(this)">
+          "Send Priya 100 sats"
+        </div>
+        <div class="tip-chip" onclick="app.demoCommand(this)">
+          "Pay mom 500 satoshis"
+        </div>
+        <div class="tip-chip" onclick="app.demoCommand(this)">
+          "Priya ko 200 satoshi bhejo"
+        </div>
+        <div class="tip-chip" onclick="app.demoCommand(this)">
+          "Send Rahul 5 dollars"
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Contact Modal ──────────────────────────────────── -->
+  <div class="modal-overlay hidden" id="contactModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Add Contact</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>Name</label>
+        <input type="text" id="contactName" placeholder="e.g. priya" />
+        <label>Lightning Address</label>
+        <input type="text" id="contactAddress" placeholder="e.g. priya@legend.lnbits.com" />
+        <button class="btn-primary" id="saveContactBtn">Save Contact</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── FAB: Add Contact ───────────────────────────────── -->
+  <button class="fab" id="addContactFab" title="Add contact" onclick="app.openContactModal()">＋</button>
+
+  <!-- ── Toast Notification ─────────────────────────────── -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

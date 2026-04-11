@@ -1,0 +1,21 @@
+# Environment variables — NEVER commit these
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# LNbits contacts store (contains personal data)
+backend/contacts.json
+
+# Uploaded audio (temp files)
+/tmp/bolopay-audio/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
